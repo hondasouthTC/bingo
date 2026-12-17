@@ -358,6 +358,10 @@ button{cursor:pointer}
   background:none;border:0;color:rgba(244,241,232,.24);font-size:9.5px;font-weight:700;letter-spacing:.12em;
   padding:6px;z-index:5;
 }
+.sndbtn{position:fixed;left:calc(50% + 46px);bottom:calc(3px + env(safe-area-inset-bottom));z-index:6;
+  width:26px;height:26px;border-radius:50%;padding:0;font-size:13px;line-height:1;
+  background:rgba(0,0,0,.35);border:1px solid rgba(244,241,232,.2);color:rgba(244,241,232,.75)}
+.sndbtn.off{color:rgba(244,241,232,.28);border-color:rgba(244,241,232,.1);text-decoration:line-through}
 .hide{display:none!important}
 /* ---------- 倒數閘門 ---------- */
 .gate{padding-top:2vh;text-align:center}
@@ -605,10 +609,11 @@ button{cursor:pointer}
 <div id="fxflash"></div>
 <div class="flash" id="flash"><span>BINGO!</span></div>
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.5.0</button>
+<button class="verchip" id="verChip">v1.5.1</button>
+<button class="sndbtn" id="sndBtn" aria-label="音效開關" title="音效開關">♪</button>
 
 <script>
-window.APP_VERSION = '1.5.0';
+window.APP_VERSION = '1.5.1';
 
 const KEY = 'bingoCard.v2';
 const HIST = 'bingoHist.v1';
@@ -865,6 +870,7 @@ function paintPlay() {
   $('#bigMarked').innerHTML = `${r.marks.length}<em>格</em>`;
   $('#cardLines').classList.toggle('on', count > 0);
   if (count > lastLines) {
+    sndBingo();
     const f = $('#flash');
     f.classList.remove('go');
     void f.offsetWidth;
@@ -872,6 +878,68 @@ function paintPlay() {
     if (navigator.vibrate) try { navigator.vibrate([40, 60, 90]); } catch (e) {}
   }
   lastLines = count;
+}
+
+/* ---------- 音效（Web Audio 即時合成，無外部檔案） ---------- */
+const MUTE_KEY = 'bingoMute.v1';
+let actx = null, muted = false;
+try { muted = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+function audioCtx() {
+  if (muted) return null;
+  const C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return null;
+  if (!actx) { try { actx = new C(); } catch (e) { return null; } }
+  if (actx.state === 'suspended') { try { actx.resume(); } catch (e) {} }
+  return actx;
+}
+function tone(c, freq, t0, dur, type, vol, slideTo) {
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type || 'sine';
+  o.frequency.setValueAtTime(freq, t0);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function noiseBurst(c, t0, dur, vol) {
+  const n = Math.floor(c.sampleRate * dur);
+  const buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = c.createBufferSource(); s.buffer = buf;
+  const g = c.createGain(); g.gain.value = vol || 0.05;
+  s.connect(g); g.connect(c.destination); s.start(t0);
+}
+function sndTap() { const c = audioCtx(); if (!c) return; tone(c, 620, c.currentTime, 0.06, 'triangle', 0.05); }
+function sndAwaken() {
+  const c = audioCtx(); if (!c) return; const t = c.currentTime;
+  tone(c, 130, t, 0.45, 'sine', 0.22, 55);
+  noiseBurst(c, t, 0.18, 0.04);
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(c, f, t + 0.08 * i, 0.5, 'triangle', 0.07));
+  tone(c, 1568, t + 0.36, 0.7, 'sine', 0.05);
+}
+function sndCoin() {
+  const c = audioCtx(); if (!c) return; const t0 = c.currentTime;
+  for (let i = 0; i < 12; i++) tone(c, i % 2 ? 1650 : 2100, t0 + i * 0.12, 0.05, 'square', 0.035);
+}
+function sndAngel() {
+  const c = audioCtx(); if (!c) return; const t = c.currentTime;
+  [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(c, f, t + 0.07 * i, 0.45, 'sine', 0.075));
+  tone(c, 1567.98, t + 0.35, 0.8, 'sine', 0.05);
+  tone(c, 2093, t + 0.42, 0.7, 'triangle', 0.03);
+}
+function sndDevil() {
+  const c = audioCtx(); if (!c) return; const t = c.currentTime;
+  tone(c, 196, t, 0.55, 'sawtooth', 0.09, 82);
+  tone(c, 138.6, t + 0.05, 0.6, 'square', 0.05, 69);
+  tone(c, 207.65, t + 0.1, 0.5, 'sawtooth', 0.05);
+  noiseBurst(c, t, 0.3, 0.03);
+}
+function sndBingo() {
+  const c = audioCtx(); if (!c) return; const t = c.currentTime;
+  [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => tone(c, f, t + 0.09 * i, 0.4, 'square', 0.05));
+  [523.25, 659.25, 783.99].forEach(f => tone(c, f, t + 0.6, 1.0, 'triangle', 0.06));
 }
 
 /* ---------- 特殊機制：非洲酋長覺醒 / 天使與惡魔 ---------- */
@@ -899,6 +967,9 @@ function modalOpen(o) {
     modalResolve = res;
     $('#modal').className = 'modal on' + (o.variant ? ' ' + o.variant : '');
     if (o.variant) flashFX(o.variant);
+    if (o.variant === 'awaken') sndAwaken();
+    else if (o.variant === 'angel') sndAngel();
+    else if (o.variant === 'devil') sndDevil();
     $('#modalBox').innerHTML = `<p class="mt">${o.kicker}</p><h3>${o.title}</h3><p>${o.body}</p>
       <div class="mbtns">${o.buttons.map(b => `<button type="button" class="${b.cls}" data-v="${b.v}">${b.t}</button>`).join('')}</div>` + (o.variant ? sparks(o.variant) : '');
   });
@@ -910,6 +981,7 @@ function modalAnswer(v) {
 }
 function coinSpin() {
   return new Promise(res => {
+    sndCoin();
     $('#modal').className = 'modal on coin';
     $('#modalBox').innerHTML = `<div class="coin"><div class="disc"></div><span class="qm">?</span></div>
       <p class="mt" style="text-align:center">天使與惡魔・擲硬幣</p><p class="cnote">命運的硬幣正在翻轉…</p>`;
@@ -995,6 +1067,7 @@ async function toggleMark(n) {
   if (i >= 0) { r.marks.splice(i, 1); save(); paintPlay(); return; }
   r.marks.push(n);
   save(); paintPlay();
+  sndTap();
   if (DOUBLES.indexOf(n) >= 0) {
     r.dblUsed = r.dblUsed || [];
     if (r.dblUsed.indexOf(n) < 0) { r.dblUsed.push(n); save(); await resolveFate(r, n); }
@@ -1195,6 +1268,17 @@ function boot() {
     } catch (e) {}
     location.reload();
   };
+
+  const sbtn = $('#sndBtn');
+  const paintSnd = () => { sbtn.classList.toggle('off', muted); sbtn.title = muted ? '音效已關閉' : '音效開啟'; };
+  sbtn.onclick = () => {
+    muted = !muted;
+    try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch (e) {}
+    paintSnd();
+    if (!muted) sndTap();
+  };
+  paintSnd();
+  document.addEventListener('pointerdown', () => { const c = audioCtx(); if (c && c.state === 'suspended') { try { c.resume(); } catch (e) {} } }, { passive: true });
 
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
