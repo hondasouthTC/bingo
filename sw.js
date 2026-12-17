@@ -1,4 +1,4 @@
-const VERSION = '1.4.6';
+const VERSION = '1.5.0';
 const CACHE = 'bingo-v' + VERSION;
 const ASSETS = ['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png','./bg.jpg','./banner.jpg'];
 self.addEventListener('install', e => {
