@@ -168,6 +168,34 @@ button{cursor:pointer}
 .stub .v small{font-size:11px;font-weight:700;color:var(--ink-3);letter-spacing:0}
 .stub .right{text-align:right}
 
+/* ---------- 特殊格：天使（寶藍）/ 惡魔（灰） ---------- */
+.cell.angel{background:linear-gradient(170deg,#3F86F5,#0B47B4);border-color:rgba(11,71,180,.6);color:#fff;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.25), 0 0 12px -4px rgba(37,99,235,.8)}
+.cell.angel .v{text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.cell.angel::before{content:'天使';position:absolute;left:4px;top:3px;font-size:8px;font-weight:800;letter-spacing:.04em;color:#CFE2FF;z-index:3}
+.cell.devil{background:linear-gradient(170deg,#DCDBD3,#BDBBB2);border-color:rgba(110,110,100,.4);color:#84837B}
+.cell.devil .v{text-decoration:line-through;text-decoration-thickness:2px;opacity:.85}
+.cell.devil::before{content:'惡魔';position:absolute;left:4px;top:3px;font-size:8px;font-weight:800;letter-spacing:.04em;color:#6F6E66;z-index:3}
+.cell.locked{cursor:default}
+/* ---------- 機制彈窗 ---------- */
+.modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:rgba(6,20,18,.82);opacity:0;pointer-events:none;transition:opacity .18s}
+.modal.on{opacity:1;pointer-events:auto}
+.modal .box{width:100%;max-width:330px;border-radius:18px;padding:20px 18px 16px;
+  background:linear-gradient(180deg,#1C4E45,#103028);border:1px solid rgba(242,183,5,.4);
+  box-shadow:0 30px 60px -20px #000;transform:scale(.94);transition:transform .2s}
+.modal.on .box{transform:scale(1)}
+.modal .mt{font-size:9.5px;font-weight:800;letter-spacing:.22em;color:var(--gold);margin:0 0 6px}
+.modal h3{margin:0 0 9px;font-size:22px;font-weight:800;color:#fff;letter-spacing:-.01em}
+.modal p{margin:0 0 15px;font-size:12.5px;line-height:1.75;color:rgba(244,241,232,.82)}
+.modal p b{color:var(--gold);font-weight:800}
+.modal .mbtns{display:flex;gap:9px}
+.modal .mbtns button{flex:1;height:48px;border-radius:12px;font-size:14px;font-weight:800;letter-spacing:.08em}
+.modal .mbtns .no{background:rgba(0,0,0,.28);border:1.5px solid rgba(244,241,232,.22);color:rgba(244,241,232,.82)}
+.modal .mbtns .yes{background:var(--gold);border:0;color:#2A1F00;box-shadow:0 10px 22px -12px rgba(242,183,5,.85)}
+.modal .mbtns .ok{background:var(--daub);border:0;color:#fff}
+.modal .mbtns .okno{background:#6F6E66;border:0;color:#fff}
+
 /* ---------- bars ---------- */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;min-height:56px}
 .topbar .lbl{font-size:10px;font-weight:800;letter-spacing:.18em;color:rgba(244,241,232,.42);display:block;margin-bottom:2px}
@@ -325,6 +353,8 @@ button{cursor:pointer}
       <dd>按下「確定這張」或時間到，就以當前這張卡片鎖定。鎖定後不能換、不能跳局。</dd>
       <dt>多局</dt>
       <dd>每一局都有自己的盤與卡號。這一局的盤只用在這一局，不能拿去下一局對獎。</dd>
+      <dt>特殊格</dt>
+      <dd>盤面中到 <b>4</b> 個號碼，可選一次「<b>非洲酋長覺醒</b>」把盤面 25 格大洗盤；蓋到 <b>11・22・33…99</b> 會強制抽一次<b>天使與惡魔</b>。兩者都鎖定不能反悔。</dd>
     </dl>
 
     <div class="warnbox hide" id="histWarn"></div>
@@ -431,12 +461,13 @@ button{cursor:pointer}
   <p class="hint" id="playHint">點錯再點一次可以取消。這一局的卡號請留著，對獎時要核對。</p>
 </section>
 
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
 <div class="flash" id="flash"><span>BINGO!</span></div>
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.1.0</button>
+<button class="verchip" id="verChip">v1.4.0</button>
 
 <script>
-window.APP_VERSION = '1.3.0';
+window.APP_VERSION = '1.4.0';
 
 const KEY = 'bingoCard.v2';
 const HIST = 'bingoHist.v1';
@@ -532,12 +563,19 @@ function openRound(n) {
     const board = state.boards[n - 1] ? state.boards[n - 1].slice() : makeBoard();
     state.rounds[k] = {
       board,
+      baseBoard: board.slice(),
       code: roundCode(n, board, state.nick),
+      baseCode: null,
       draws: 1,
       startedAt: Date.now(),
       lockedAt: null,
-      marks: []
+      marks: [],
+      angels: [],
+      devils: [],
+      dblUsed: [],
+      awaken: null
     };
+    state.rounds[k].baseCode = state.rounds[k].code;
   }
   state.cur = n;
   save();
@@ -643,14 +681,23 @@ function enterPlay() {
     ? '這一局是最後一局。卡號請留著，對獎時要核對。'
     : '點錯再點一次可以取消。這一局的卡號請留著，對獎時要核對。';
   paintPlay();
+  if (r.awaken === 'offered') setTimeout(awakenOffer, 400);
 }
 
-function renderGrid(el, board, marks, hits, interactive) {
+function renderGrid(el, board, marks, hits, interactive, spec) {
   const marked = new Set(marks);
   const hitSet = new Set(hits);
+  const ang = new Set((spec && spec.angels) || []);
+  const dev = new Set((spec && spec.devils) || []);
   el.innerHTML = board.map(n => {
-    const on = marked.has(n), hit = hitSet.has(n);
-    return `<button class="cell${on ? ' marked' : ''}${hit ? ' hit' : ''}" data-n="${n}" ${interactive ? '' : 'tabindex="-1"'}>
+    const a = ang.has(n), dv = dev.has(n);
+    const on = marked.has(n) && !a && !dv, hit = hitSet.has(n) && !dv && !a;
+    let cls = 'cell';
+    if (a) cls += ' angel locked';
+    else if (dv) cls += ' devil locked';
+    else if (on) cls += ' marked';
+    if (hit) cls += ' hit';
+    return `<button class="${cls}" data-n="${n}" ${interactive && !a && !dv ? '' : 'tabindex="-1"'}>
       <span class="daub"></span><span class="v">${n}</span>
     </button>`;
   }).join('');
@@ -669,7 +716,8 @@ function computeLines(marks, board) {
 function paintPlay() {
   const r = curRound();
   const { count, cells } = computeLines(r.marks, r.board);
-  renderGrid($('#gridPlay'), r.board, r.marks, cells, true);
+  renderGrid($('#gridPlay'), r.board, r.marks, cells, true, { angels: r.angels, devils: r.devils });
+  $('#playCode').textContent = `第 ${state.cur} 局・卡號 ${r.code}${r.awaken === 'used' ? ' ✦已洗盤' : ''}`;
   $('#stubMarked').innerHTML = `${r.marks.length} <small>/ 25</small>`;
   $('#stubLines').innerHTML = `${count} <small>條</small>`;
   $('#bigLines').innerHTML = `${count}<em>條</em>`;
@@ -685,12 +733,107 @@ function paintPlay() {
   lastLines = count;
 }
 
-function toggleMark(n) {
+/* ---------- 特殊機制：非洲酋長覺醒 / 天使與惡魔 ---------- */
+const DOUBLES = [11,22,33,44,55,66,77,88,99];
+let modalResolve = null;
+
+function modalOpen(o) {
+  if (modalResolve) return Promise.resolve(null);
+  return new Promise(res => {
+    modalResolve = res;
+    $('#modalBox').innerHTML = `<p class="mt">${o.kicker}</p><h3>${o.title}</h3><p>${o.body}</p>
+      <div class="mbtns">${o.buttons.map(b => `<button type="button" class="${b.cls}" data-v="${b.v}">${b.t}</button>`).join('')}</div>`;
+    $('#modal').classList.add('on');
+  });
+}
+function modalAnswer(v) {
+  const fn = modalResolve; modalResolve = null;
+  $('#modal').classList.remove('on');
+  if (fn) fn(v);
+}
+
+function pickFree(r) {
+  const used = new Set([...(r.marks || []), ...(r.devils || [])]);
+  const pool = r.board.filter(n => !used.has(n));
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+async function resolveFate(r, n) {
+  r.angels = r.angels || []; r.devils = r.devils || [];
+  const angel = Math.random() < 0.5;
+  const cell = pickFree(r);
+  if (cell === null) {
+    paintPlay();
+    await modalOpen({ kicker: '天使與惡魔', title: '盤面已滿',
+      body: `蓋下 <b>${n}</b> 觸發了機制，但盤面沒有可作用的格子了。`, buttons: [{ t: '知道了', v: 'ok', cls: 'ok' }] });
+    return;
+  }
+  if (angel) { r.angels.push(cell); r.marks.push(cell); } else { r.devils.push(cell); }
+  save(); paintPlay();
+  if (angel) {
+    await modalOpen({ kicker: '天使與惡魔・擲出天使', title: '天使降臨',
+      body: `你蓋下 <b>${n}</b> 觸發審判——天使。<br>號碼 <b>${cell}</b> 直接視為已完成，已用寶藍色鎖定。`,
+      buttons: [{ t: '知道了', v: 'ok', cls: 'ok' }] });
+  } else {
+    await modalOpen({ kicker: '天使與惡魔・擲出惡魔', title: '惡魔契約',
+      body: `你蓋下 <b>${n}</b> 觸發審判——惡魔。<br>號碼 <b>${cell}</b> 本輪無法完成，已用灰色鎖定。`,
+      buttons: [{ t: '知道了', v: 'ok', cls: 'okno' }] });
+  }
+}
+
+function shuffleBoard(r) {
+  if (!r.baseBoard) r.baseBoard = r.board.slice();
+  if (!r.baseCode) r.baseCode = r.code;
+  const orig = r.board.join(',');
+  let b = r.board.slice();
+  for (let t = 0; t < 30; t++) {
+    for (let i = b.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = b[i]; b[i] = b[j]; b[j] = tmp;
+    }
+    if (b.join(',') !== orig) break;
+  }
+  r.board = b;
+  r.code = roundCode(state.cur, b, state.nick);
+  r.shuffleAt = Date.now();
+}
+
+async function awakenOffer() {
   const r = curRound();
+  if (!r || (r.awaken && r.awaken !== 'offered')) return;
+  if (modalResolve) { setTimeout(awakenOffer, 300); return; }
+  r.awaken = 'offered'; save();
+  const ch = await modalOpen({
+    kicker: '機制・每局一次', title: '非洲酋長覺醒',
+    body: `盤面已中 <b>4</b> 個號碼。<br>要不要啟動覺醒，把這張盤的 <b>25</b> 個號碼大洗盤一次？<br><small style="opacity:.72">已蓋的章會跟著號碼走；按下去就不能反悔。</small>`,
+    buttons: [{ t: 'yes', v: 'yes', cls: 'yes' }, { t: 'not', v: 'not', cls: 'no' }]
+  });
+  if (ch === 'yes') {
+    shuffleBoard(r); r.awaken = 'used'; save(); paintPlay();
+    toast('非洲酋長覺醒！盤面已大洗盤');
+  } else if (ch === 'not') {
+    r.awaken = 'declined'; save();
+    toast('保留原盤面，覺醒機會已放棄');
+  } else {
+    r.awaken = null; save();
+  }
+}
+
+async function toggleMark(n) {
+  const r = curRound();
+  if (!r) return;
+  if ((r.angels || []).indexOf(n) >= 0) { toast('天使已完成，這一格已鎖定'); return; }
+  if ((r.devils || []).indexOf(n) >= 0) { toast('惡魔鎖定，本輪無法完成'); return; }
   const i = r.marks.indexOf(n);
-  if (i >= 0) r.marks.splice(i, 1); else r.marks.push(n);
-  save();
-  paintPlay();
+  if (i >= 0) { r.marks.splice(i, 1); save(); paintPlay(); return; }
+  r.marks.push(n);
+  save(); paintPlay();
+  if (DOUBLES.indexOf(n) >= 0) {
+    r.dblUsed = r.dblUsed || [];
+    if (r.dblUsed.indexOf(n) < 0) { r.dblUsed.push(n); save(); await resolveFate(r, n); }
+  }
+  if (!r.awaken && r.marks.length >= 4) await awakenOffer();
 }
 
 function nextRound() {
@@ -817,6 +960,11 @@ function boot() {
     toggleMark(Number(c.dataset.n));
   });
 
+  $('#modal').addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (b) modalAnswer(b.dataset.v);
+  });
+
   const clearMarks = () => {
     const r = curRound();
     if (!r || !r.marks.length) return;
@@ -856,6 +1004,7 @@ function boot() {
 
   window.__bingo = {
     state: () => state, show, enterPick, enterPlay, lockCard, reroll, toggleMark,
+    modalAnswer, shuffleBoard, resolveFate, awakenOffer,
     makeBoard, computeLines, openRound, nextRound, rd,
     setState: s => { state = s; save(); },
     hist: histList
