@@ -27,7 +27,7 @@ body{
   color:var(--card); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased; font-size:15px; line-height:1.5;
   min-height:100vh; min-height:100dvh;
-  padding:calc(14px + env(safe-area-inset-top)) 16px calc(100px + env(safe-area-inset-bottom));
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
   position:relative; overflow-x:hidden;
 }
 /* 背景照片層：把 bg.jpg 放進資料夾就會自動套用，沒有檔案時退回絨布底 */
@@ -202,7 +202,7 @@ button{cursor:pointer}
 .modal .mbtns .okno{background:#6F6E66;border:0;color:#fff}
 
 /* ---------- 四周聖誕裝飾 ---------- */
-.xmas-edge{position:absolute;left:0;right:0;bottom:0;height:86px;z-index:2;pointer-events:none}
+.xmas-edge{position:relative;width:100%;height:88px;margin:2px 0 0;z-index:2;pointer-events:none}
 .xmas-edge svg{position:absolute;bottom:0;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42))}
 .xe.tree{left:4px;width:52px;height:72px}
 .xe.snowman{left:48px;width:66px;height:80px}
@@ -360,53 +360,7 @@ button{cursor:pointer}
 <div class="xmas-lights" aria-hidden="true"></div>
 <div class="snow" id="snow" aria-hidden="true"></div>
 <div class="baubles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-<div class="xmas-edge" aria-hidden="true">
-  <svg class="xe snowman" viewBox="0 0 64 84" fill="none">
-    <ellipse cx="32" cy="62" rx="22" ry="19" fill="#F8FAFC"/>
-    <circle cx="32" cy="36" r="15" fill="#F8FAFC"/>
-    <path d="M19 24h26v4H19z" fill="#1B1F24"/>
-    <path d="M23 8h18l3 16H20z" fill="#1B1F24"/>
-    <path d="M19 24h26v3H19z" fill="#C0392B"/>
-    <path d="M19 47c6 5 20 5 26 0l1 6c-8 5-20 5-28 0z" fill="#D62828"/>
-    <path d="M45 46l6 10-4 3-6-9z" fill="#D62828"/>
-    <circle cx="26.5" cy="35" r="2" fill="#1B1F24"/><circle cx="37.5" cy="35" r="2" fill="#1B1F24"/>
-    <path d="M32 37l11 3.5L32 44z" fill="#F28C28"/>
-    <circle cx="32" cy="60" r="2.2" fill="#1B1F24"/><circle cx="32" cy="68" r="2.2" fill="#1B1F24"/>
-    <path d="M11 52l-9-6M53 52l9-6" stroke="#8B5A2B" stroke-width="2.4" stroke-linecap="round"/>
-  </svg>
-  <svg class="xe gift" viewBox="0 0 60 60" fill="none">
-    <rect x="8" y="24" width="44" height="30" rx="2" fill="#C0392B"/>
-    <rect x="5" y="17" width="50" height="10" rx="2" fill="#D64933"/>
-    <rect x="26" y="17" width="8" height="37" fill="#F2B705"/>
-    <ellipse cx="22" cy="11" rx="9" ry="6" fill="#F2B705"/>
-    <ellipse cx="38" cy="11" rx="9" ry="6" fill="#F2B705"/>
-    <circle cx="30" cy="14" r="4" fill="#D99A00"/>
-  </svg>
-  <svg class="xe reindeer" viewBox="0 0 76 80" fill="none">
-    <path d="M22 30c-4-6-10-8-12-14M22 30c1-6-2-12-1-16M20 26c-6-3-12-2-16-5" stroke="#8B5A2B" stroke-width="3" stroke-linecap="round"/>
-    <path d="M54 30c4-6 10-8 12-14M54 30c-1-6 2-12 1-16M56 26c6-3 12-2 16-5" stroke="#8B5A2B" stroke-width="3" stroke-linecap="round"/>
-    <path d="M18 40c-6-2-10-8-10-14 6 0 11 3 14 8z" fill="#8B5A2B"/>
-    <path d="M58 40c6-2 10-8 10-14-6 0-11 3-14 8z" fill="#8B5A2B"/>
-    <ellipse cx="38" cy="46" rx="20" ry="22" fill="#A9703E"/>
-    <circle cx="30" cy="44" r="3" fill="#1B1F24"/><circle cx="46" cy="44" r="3" fill="#1B1F24"/>
-    <ellipse cx="38" cy="58" rx="11" ry="9" fill="#C98A55"/>
-    <circle cx="38" cy="55" r="5" fill="#E8452C"/>
-    <circle cx="36" cy="53" r="1.4" fill="#FF9C8C"/>
-  </svg>
-  <svg class="xe tree" viewBox="0 0 56 84" fill="none">
-    <rect x="25" y="68" width="6" height="12" fill="#7A4A22"/>
-    <path d="M28 10l16 20H12z" fill="#2E9C57"/>
-    <path d="M28 24l20 24H8z" fill="#237A45"/>
-    <path d="M28 40l24 30H4z" fill="#1B5E36"/>
-    <polygon points="28,2 30.5,8 37,8.5 32,12.5 33.6,19 28,15.4 22.4,19 24,12.5 19,8.5 25.5,8" fill="#F2B705"/>
-    <circle cx="22" cy="36" r="2.5" fill="#D62828"/><circle cx="36" cy="52" r="2.5" fill="#F2B705"/>
-    <circle cx="22" cy="58" r="2.5" fill="#D62828"/><circle cx="40" cy="62" r="2.2" fill="#7AB8FF"/>
-  </svg>
-  <svg class="xe cane" viewBox="0 0 30 62" fill="none">
-    <path d="M20 58V22a9 9 0 0 0-18 0v4" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round"/>
-    <path d="M20 58V22a9 9 0 0 0-18 0v4" stroke="#D62828" stroke-width="9" stroke-linecap="round" stroke-dasharray="5 7"/>
-  </svg>
-</div>
+
 
 <!-- ============ 未開放倒數 ============ -->
 <section class="screen" id="scGate">
@@ -556,14 +510,61 @@ button{cursor:pointer}
   </div>
   <p class="hint" id="playHint">點錯再點一次可以取消。這一局的卡號請留著，對獎時要核對。</p>
 </section>
+<div class="xmas-edge" aria-hidden="true">
+  <svg class="xe snowman" viewBox="0 0 64 84" fill="none">
+    <ellipse cx="32" cy="62" rx="22" ry="19" fill="#F8FAFC"/>
+    <circle cx="32" cy="36" r="15" fill="#F8FAFC"/>
+    <path d="M19 24h26v4H19z" fill="#1B1F24"/>
+    <path d="M23 8h18l3 16H20z" fill="#1B1F24"/>
+    <path d="M19 24h26v3H19z" fill="#C0392B"/>
+    <path d="M19 47c6 5 20 5 26 0l1 6c-8 5-20 5-28 0z" fill="#D62828"/>
+    <path d="M45 46l6 10-4 3-6-9z" fill="#D62828"/>
+    <circle cx="26.5" cy="35" r="2" fill="#1B1F24"/><circle cx="37.5" cy="35" r="2" fill="#1B1F24"/>
+    <path d="M32 37l11 3.5L32 44z" fill="#F28C28"/>
+    <circle cx="32" cy="60" r="2.2" fill="#1B1F24"/><circle cx="32" cy="68" r="2.2" fill="#1B1F24"/>
+    <path d="M11 52l-9-6M53 52l9-6" stroke="#8B5A2B" stroke-width="2.4" stroke-linecap="round"/>
+  </svg>
+  <svg class="xe gift" viewBox="0 0 60 60" fill="none">
+    <rect x="8" y="24" width="44" height="30" rx="2" fill="#C0392B"/>
+    <rect x="5" y="17" width="50" height="10" rx="2" fill="#D64933"/>
+    <rect x="26" y="17" width="8" height="37" fill="#F2B705"/>
+    <ellipse cx="22" cy="11" rx="9" ry="6" fill="#F2B705"/>
+    <ellipse cx="38" cy="11" rx="9" ry="6" fill="#F2B705"/>
+    <circle cx="30" cy="14" r="4" fill="#D99A00"/>
+  </svg>
+  <svg class="xe reindeer" viewBox="0 0 76 80" fill="none">
+    <path d="M22 30c-4-6-10-8-12-14M22 30c1-6-2-12-1-16M20 26c-6-3-12-2-16-5" stroke="#8B5A2B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M54 30c4-6 10-8 12-14M54 30c-1-6 2-12 1-16M56 26c6-3 12-2 16-5" stroke="#8B5A2B" stroke-width="3" stroke-linecap="round"/>
+    <path d="M18 40c-6-2-10-8-10-14 6 0 11 3 14 8z" fill="#8B5A2B"/>
+    <path d="M58 40c6-2 10-8 10-14-6 0-11 3-14 8z" fill="#8B5A2B"/>
+    <ellipse cx="38" cy="46" rx="20" ry="22" fill="#A9703E"/>
+    <circle cx="30" cy="44" r="3" fill="#1B1F24"/><circle cx="46" cy="44" r="3" fill="#1B1F24"/>
+    <ellipse cx="38" cy="58" rx="11" ry="9" fill="#C98A55"/>
+    <circle cx="38" cy="55" r="5" fill="#E8452C"/>
+    <circle cx="36" cy="53" r="1.4" fill="#FF9C8C"/>
+  </svg>
+  <svg class="xe tree" viewBox="0 0 56 84" fill="none">
+    <rect x="25" y="68" width="6" height="12" fill="#7A4A22"/>
+    <path d="M28 10l16 20H12z" fill="#2E9C57"/>
+    <path d="M28 24l20 24H8z" fill="#237A45"/>
+    <path d="M28 40l24 30H4z" fill="#1B5E36"/>
+    <polygon points="28,2 30.5,8 37,8.5 32,12.5 33.6,19 28,15.4 22.4,19 24,12.5 19,8.5 25.5,8" fill="#F2B705"/>
+    <circle cx="22" cy="36" r="2.5" fill="#D62828"/><circle cx="36" cy="52" r="2.5" fill="#F2B705"/>
+    <circle cx="22" cy="58" r="2.5" fill="#D62828"/><circle cx="40" cy="62" r="2.2" fill="#7AB8FF"/>
+  </svg>
+  <svg class="xe cane" viewBox="0 0 30 62" fill="none">
+    <path d="M20 58V22a9 9 0 0 0-18 0v4" stroke="#F8FAFC" stroke-width="9" stroke-linecap="round"/>
+    <path d="M20 58V22a9 9 0 0 0-18 0v4" stroke="#D62828" stroke-width="9" stroke-linecap="round" stroke-dasharray="5 7"/>
+  </svg>
+</div>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
 <div class="flash" id="flash"><span>BINGO!</span></div>
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.4.5</button>
+<button class="verchip" id="verChip">v1.4.6</button>
 
 <script>
-window.APP_VERSION = '1.4.5';
+window.APP_VERSION = '1.4.6';
 
 const KEY = 'bingoCard.v2';
 const HIST = 'bingoHist.v1';
