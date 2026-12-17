@@ -202,13 +202,13 @@ button{cursor:pointer}
 .modal .mbtns .okno{background:#6F6E66;border:0;color:#fff}
 
 /* ---------- 四周聖誕裝飾 ---------- */
-.xmas-edge{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
-.xmas-edge svg{position:absolute;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42))}
-.xe.snowman{left:-8px;bottom:-8px;width:76px;height:92px}
-.xe.gift{left:54px;bottom:-2px;width:44px;height:44px}
-.xe.reindeer{right:-8px;bottom:-6px;width:82px;height:82px}
-.xe.tree{left:-14px;bottom:30%;width:50px;height:68px;opacity:.92}
-.xe.cane{right:-3px;bottom:36%;width:26px;height:52px;opacity:.92}
+.xmas-edge{position:absolute;left:0;right:0;bottom:0;height:86px;z-index:2;pointer-events:none}
+.xmas-edge svg{position:absolute;bottom:0;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42))}
+.xe.tree{left:4px;width:52px;height:72px}
+.xe.snowman{left:48px;width:66px;height:80px}
+.xe.gift{left:106px;width:36px;height:36px}
+.xe.reindeer{right:6px;width:78px;height:78px}
+.xe.cane{right:88px;width:24px;height:46px}
 .grid::before{content:'';position:absolute;left:50%;top:-14px;width:28px;height:28px;margin-left:-14px;z-index:3;
   background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><polygon points='20,2 24.7,13.6 37,14.5 27.5,22.4 30.4,34.5 20,28 9.6,34.5 12.5,22.4 3,14.5 15.3,13.6' fill='%23F2B705' stroke='%23C99400' stroke-width='1.5'/></svg>") center/contain no-repeat;
   filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
@@ -560,10 +560,10 @@ button{cursor:pointer}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
 <div class="flash" id="flash"><span>BINGO!</span></div>
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.4.4</button>
+<button class="verchip" id="verChip">v1.4.5</button>
 
 <script>
-window.APP_VERSION = '1.4.4';
+window.APP_VERSION = '1.4.5';
 
 const KEY = 'bingoCard.v2';
 const HIST = 'bingoHist.v1';
