@@ -247,7 +247,7 @@ button{cursor:pointer}
 /* ---------- 四周聖誕裝飾 ---------- */
 .xmas-edge{position:relative;width:100%;height:88px;margin:2px 0 0;z-index:2;pointer-events:none}
 .xmas-edge svg{position:absolute;bottom:0;filter:drop-shadow(0 5px 7px rgba(0,0,0,.42))}
-.xe.tree{left:4px;width:52px;height:72px}
+.xe.tree{left:4px;width:52px;height:72px;pointer-events:auto;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 .xe.snowman{left:48px;width:66px;height:80px}
 .xe.gift{left:106px;width:36px;height:36px}
 .xe.reindeer{right:6px;width:78px;height:78px}
@@ -424,7 +424,7 @@ button{cursor:pointer}
       <div class="cdb"><b id="cdS">00</b><span>秒</span></div>
     </div>
 
-    <p class="gatetime" id="gateTime"><i></i>2026/11/14（六）21:30 開放</p>
+    <p class="gatetime" id="gateTime"><i></i>2026/12/19（六）21:20 開放</p>
     <p class="hint">倒數依這台裝置的時間計算</p>
   </div>
 </section>
@@ -609,18 +609,18 @@ button{cursor:pointer}
 <div id="fxflash"></div>
 <div class="flash" id="flash"><span>BINGO!</span></div>
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.5.1</button>
+<button class="verchip" id="verChip">v1.5.2</button>
 <button class="sndbtn" id="sndBtn" aria-label="音效開關" title="音效開關">♪</button>
 
 <script>
-window.APP_VERSION = '1.5.1';
+window.APP_VERSION = '1.5.2';
 
 const KEY = 'bingoCard.v2';
 const HIST = 'bingoHist.v1';
 const SECONDS = 60;         // 每局選盤倒數
 const DRAWS_PER_ROUND = 5;  // 每局可抽的張數（第 1 張 + 重選）
 const ROUNDS = 10;          // 預先承諾的局數
-const OPEN_AT = Date.parse('2026-11-14T21:30:00+08:00');  // 開放時間（台北時間）
+const OPEN_AT = Date.parse('2026-12-19T21:20:00+08:00');  // 開放時間（台北時間）
 const EARLY = 'bingoEarlyUnlock';   // 主辦提早入場（只存在本次瀏覽）
 const POOL = 99;            // 號碼池 1–99
 const SIDE = 5;
@@ -1122,26 +1122,32 @@ function startGate() {
     }
   }, 250);
 
-  // 主辦：長按倒數 2.5 秒提早入場，再長按一次收回
-  const zone = $('#scGate');
-  let holdTimer = null;
-  const begin = e => {
+}
+function stopGate() { if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } }
+
+/* 後門：長按頁尾左下聖誕樹 3 秒 → 解鎖入場 */
+let treeHold = null;
+function bindTreeUnlock() {
+  const t = $('.xe.tree');
+  if (!t) return;
+  const start = e => {
     if (e && e.type === 'mousedown' && e.button !== 0) return;
-    clearTimeout(holdTimer);
-    holdTimer = setTimeout(() => {
+    clearTimeout(treeHold);
+    treeHold = setTimeout(() => {
+      if (Date.now() >= OPEN_AT) return;
+      if (!$('#scGate').classList.contains('on')) return;
       let on = false;
       try { on = sessionStorage.getItem(EARLY) === '1'; } catch (err) {}
       try { if (on) sessionStorage.removeItem(EARLY); else sessionStorage.setItem(EARLY, '1'); } catch (err) {}
       if (on) { stopGate(); startGate(); toast('已收回，恢復倒數'); }
-      else { stopGate(); toast('已提早入場（主辦）'); resumeApp(); }
-    }, 2500);
+      else { stopGate(); toast('已解鎖入場'); resumeApp(); }
+    }, 3000);
   };
-  const end = () => clearTimeout(holdTimer);
-  zone.addEventListener('mousedown', begin);
-  zone.addEventListener('touchstart', begin, { passive: true });
-  ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => zone.addEventListener(ev, end));
+  const end = () => clearTimeout(treeHold);
+  t.addEventListener('mousedown', start);
+  t.addEventListener('touchstart', start, { passive: true });
+  ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach(ev => t.addEventListener(ev, end));
 }
-function stopGate() { if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } }
 
 /* ---------- 聖誕：燈串（每顆獨立閃爍） ---------- */
 function makeLights(){
@@ -1194,7 +1200,7 @@ function resumeApp() {
   }
 }
 function boot() {
-  makeSnow(); makeLights();
+  makeSnow(); makeLights(); bindTreeUnlock();
   $('#verChip').textContent = 'v' + window.APP_VERSION;
   booted = true;
 
