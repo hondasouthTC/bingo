@@ -196,6 +196,27 @@ button{cursor:pointer}
 .modal .mbtns .ok{background:var(--daub);border:0;color:#fff}
 .modal .mbtns .okno{background:#6F6E66;border:0;color:#fff}
 
+/* ---------- 聖誕氛圍 ---------- */
+.xmas-lights{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:18px;z-index:4;pointer-events:none;
+  background:
+    radial-gradient(circle at 10px 10px,#FFF6D8 0 1.4px,#FFC93C 2.3px,rgba(255,201,60,.45) 4.4px,transparent 6.6px) 0 0/54px 18px repeat-x,
+    radial-gradient(circle at 28px 10px,#FFE0DC 0 1.4px,#FF5A4A 2.3px,rgba(255,90,74,.45) 4.4px,transparent 6.6px) 0 0/54px 18px repeat-x,
+    radial-gradient(circle at 46px 10px,#E4FFE9 0 1.4px,#63D98A 2.3px,rgba(99,217,138,.45) 4.4px,transparent 6.6px) 0 0/54px 18px repeat-x;
+  animation:twinkle 2.6s ease-in-out infinite alternate;
+}
+@keyframes twinkle{0%{filter:brightness(.75)}100%{filter:brightness(1.15) drop-shadow(0 0 4px rgba(255,214,120,.55))}}
+.snow{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-8vh;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(255,255,255,.8);
+  animation:snowfall linear infinite;will-change:transform}
+@keyframes snowfall{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(var(--drift,0px),118vh,0)}}
+.card::before{content:'';position:absolute;top:0;left:16px;right:16px;height:4px;border-radius:0 0 5px 5px;z-index:3;
+  background:linear-gradient(90deg,#C0392B,#F2B705 22%,#1E7F4A 50%,#F2B705 78%,#C0392B);opacity:.9}
+.xmas-tag{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:5px 13px;border-radius:999px;
+  background:rgba(214,40,40,.2);border:1px solid rgba(255,120,110,.45);color:#FFD9D2;
+  font-size:10.5px;font-weight:800;letter-spacing:.18em}
+.btn-main{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 6px,rgba(255,255,255,0) 6px 12px)}
+@media (prefers-reduced-motion: reduce){.snow{display:none}.xmas-lights{animation:none}}
+
 /* ---------- bars ---------- */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;min-height:56px}
 .topbar .lbl{font-size:10px;font-weight:800;letter-spacing:.18em;color:rgba(244,241,232,.42);display:block;margin-bottom:2px}
@@ -312,6 +333,8 @@ button{cursor:pointer}
 <div class="bgbase"></div>
 <div class="bgphoto"></div>
 <div class="bgscrim"></div>
+<div class="xmas-lights" aria-hidden="true"></div>
+<div class="snow" id="snow" aria-hidden="true"></div>
 
 <!-- ============ 未開放倒數 ============ -->
 <section class="screen" id="scGate">
@@ -336,6 +359,7 @@ button{cursor:pointer}
 <!-- ============ 入場 ============ -->
 <section class="screen on" id="scIntro">
   <div class="intro">
+    <p class="xmas-tag">❄ 聖誕特別場 ❄</p>
     <img class="banner" src="banner.jpg" alt="劍映梨花">
     <h1 class="h1">賓果<span>對獎</span></h1>
     <p class="lede">主持人直播報號，你只要在自己的卡上點號碼。<br>連成一條線，就是賓果。</p>
@@ -464,10 +488,10 @@ button{cursor:pointer}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
 <div class="flash" id="flash"><span>BINGO!</span></div>
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.4.1</button>
+<button class="verchip" id="verChip">v1.4.2</button>
 
 <script>
-window.APP_VERSION = '1.4.1';
+window.APP_VERSION = '1.4.2';
 
 const KEY = 'bingoCard.v2';
 const HIST = 'bingoHist.v1';
@@ -904,6 +928,22 @@ function startGate() {
 }
 function stopGate() { if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } }
 
+/* ---------- 聖誕：飄雪 ---------- */
+function makeSnow(){
+  const box = $('#snow');
+  if (!box) return;
+  const N = 26, out = [];
+  for (let i = 0; i < N; i++) {
+    const size = (1.8 + Math.random() * 3).toFixed(1);
+    out.push(`<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${size}px;height:${size}px;` +
+      `opacity:${(0.3 + Math.random() * 0.45).toFixed(2)};` +
+      `animation-duration:${(9 + Math.random() * 9).toFixed(1)}s;` +
+      `animation-delay:-${(Math.random() * 18).toFixed(1)}s;` +
+      `--drift:${(Math.random() * 60 - 30).toFixed(0)}px"></i>`);
+  }
+  box.innerHTML = out.join('');
+}
+
 /* ---------- 啟動 ---------- */
 let booted = false;
 function resumeApp() {
@@ -926,6 +966,7 @@ function resumeApp() {
   }
 }
 function boot() {
+  makeSnow();
   $('#verChip').textContent = 'v' + window.APP_VERSION;
   booted = true;
 
