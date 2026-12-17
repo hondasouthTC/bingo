@@ -131,7 +131,10 @@ button{cursor:pointer}
 }
 .stamp.live{border:1.5px solid var(--daub);color:var(--daub);background:rgba(232,69,44,.07)}
 
-.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:relative;z-index:1;padding-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:relative;z-index:1;
+  padding:8px 8px 10px;border-radius:14px;margin-bottom:12px;
+  background:repeating-linear-gradient(135deg,#C0392B 0 8px,#F8EFE2 8px 16px);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.4), 0 8px 18px -10px rgba(0,0,0,.55)}
 .cell{
   position:relative;aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;
   background:linear-gradient(170deg, #FBFAF4, var(--card-2));
@@ -142,15 +145,17 @@ button{cursor:pointer}
 }
 .grid.tap .cell:active{transform:scale(.94)}
 .cell .daub{
-  position:absolute;inset:9%;border-radius:46% 54% 51% 49% / 53% 46% 54% 47%;
-  background:radial-gradient(circle at 34% 30%, #FF6B4E 0%, var(--daub) 46%, var(--daub-dk) 100%);
-  transform:scale(0) rotate(-14deg);opacity:0;
-  box-shadow:inset 0 -2px 5px rgba(0,0,0,.16), inset 0 2px 4px rgba(255,255,255,.3);
+  position:absolute;inset:11%;border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #FF8A6E 0%, #E8452C 46%, #A82614 100%);
+  transform:scale(0);opacity:0;
+  box-shadow:inset 0 -2px 5px rgba(0,0,0,.25), inset 0 2px 4px rgba(255,255,255,.4);
 }
+.cell .daub::before{content:'';position:absolute;left:50%;top:-8%;width:38%;height:15%;transform:translateX(-50%);
+  border-radius:2px;background:linear-gradient(#FFE08A,#C99400);box-shadow:0 1px 2px rgba(0,0,0,.35);z-index:2}
 .cell .v{position:relative;z-index:2;line-height:1}
 .cell.marked{color:#FFF6F1;border-color:rgba(232,69,44,.3)}
 .cell.marked .daub{animation:daubIn .34s cubic-bezier(.2,1.5,.45,1) forwards}
-@keyframes daubIn{0%{transform:scale(0) rotate(-14deg);opacity:0}60%{opacity:1}100%{transform:scale(1) rotate(-5deg);opacity:1}}
+@keyframes daubIn{0%{transform:scale(0);opacity:0}60%{opacity:1}100%{transform:scale(1);opacity:1}}
 .cell.hit{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold), 0 0 14px -2px rgba(242,183,5,.7)}
 .cell.hit .v{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
 
@@ -211,11 +216,20 @@ button{cursor:pointer}
 @keyframes snowfall{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(var(--drift,0px),118vh,0)}}
 .card::before{content:'';position:absolute;top:0;left:16px;right:16px;height:4px;border-radius:0 0 5px 5px;z-index:3;
   background:linear-gradient(90deg,#C0392B,#F2B705 22%,#1E7F4A 50%,#F2B705 78%,#C0392B);opacity:.9}
-.xmas-tag{display:inline-flex;align-items:center;gap:8px;margin:0 0 10px;padding:5px 13px;border-radius:999px;
+.xmas-tag{display:flex;width:fit-content;align-items:center;gap:8px;margin:0 auto 10px;padding:5px 13px;border-radius:999px;
   background:rgba(214,40,40,.2);border:1px solid rgba(255,120,110,.45);color:#FFD9D2;
   font-size:10.5px;font-weight:800;letter-spacing:.18em}
 .btn-main{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 6px,rgba(255,255,255,0) 6px 12px)}
-@media (prefers-reduced-motion: reduce){.snow{display:none}.xmas-lights{animation:none}}
+.baubles{position:fixed;left:0;right:0;top:0;z-index:4;pointer-events:none;height:0}
+.baubles i{position:absolute;top:18px;border-radius:50%;transform-origin:top center;animation:sway 4.6s ease-in-out infinite alternate}
+.baubles i::before{content:'';position:absolute;left:50%;top:-16px;width:1.5px;height:16px;background:rgba(244,241,232,.4);transform:translateX(-50%)}
+.baubles i::after{content:'';position:absolute;left:50%;top:-5px;width:7px;height:5px;border-radius:1.5px;background:linear-gradient(#FFE08A,#C99400);transform:translateX(-50%)}
+.baubles i:nth-child(1){left:8px;width:20px;height:20px;background:radial-gradient(circle at 34% 28%,#FFE2DA 0 12%,#D62828 32%,#8E1B1B 100%);box-shadow:0 5px 9px -4px rgba(0,0,0,.6), inset 0 -2px 4px rgba(0,0,0,.3)}
+.baubles i:nth-child(2){left:36px;top:12px;width:12px;height:12px;background:radial-gradient(circle at 34% 28%,#FFF7D6 0 12%,#F2B705 32%,#B98A00 100%);box-shadow:0 4px 7px -4px rgba(0,0,0,.55)}
+.baubles i:nth-child(3){right:8px;width:20px;height:20px;background:radial-gradient(circle at 34% 28%,#FFF7D6 0 12%,#F2B705 32%,#B98A00 100%);box-shadow:0 5px 9px -4px rgba(0,0,0,.6), inset 0 -2px 4px rgba(0,0,0,.3)}
+.baubles i:nth-child(4){right:36px;top:12px;width:12px;height:12px;background:radial-gradient(circle at 34% 28%,#E6FFEC 0 12%,#2E9C57 32%,#125C33 100%);box-shadow:0 4px 7px -4px rgba(0,0,0,.55)}
+@keyframes sway{0%{transform:rotate(-6deg)}100%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion: reduce){.snow{display:none}.xmas-lights{animation:none}.baubles i{animation:none}}
 
 /* ---------- bars ---------- */
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px;min-height:56px}
@@ -335,6 +349,7 @@ button{cursor:pointer}
 <div class="bgscrim"></div>
 <div class="xmas-lights" aria-hidden="true"></div>
 <div class="snow" id="snow" aria-hidden="true"></div>
+<div class="baubles" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
 <!-- ============ 未開放倒數 ============ -->
 <section class="screen" id="scGate">
@@ -488,10 +503,10 @@ button{cursor:pointer}
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="modalBox"></div></div>
 <div class="flash" id="flash"><span>BINGO!</span></div>
 <div class="toast" id="toast"></div>
-<button class="verchip" id="verChip">v1.4.2</button>
+<button class="verchip" id="verChip">v1.4.3</button>
 
 <script>
-window.APP_VERSION = '1.4.2';
+window.APP_VERSION = '1.4.3';
 
 const KEY = 'bingoCard.v2';
 const HIST = 'bingoHist.v1';
